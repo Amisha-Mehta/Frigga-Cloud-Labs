@@ -150,6 +150,8 @@ npm run check:db
 
 The automated suite covers schema validation and the health, create, read, filter, update, timeline, and error-response API flows. Route tests use an in-memory model stub so they do not require MongoDB. `check:db` verifies the configured MongoDB URI separately; use the UI to confirm a real incident persists when MongoDB is connected.
 
+Latest local verification: `npm test` passed all 7 tests and `npm run build` succeeded. `npm run check:db` could not connect because no MongoDB service was listening at `127.0.0.1:27017`; database-backed persistence has not yet been verified in this environment.
+
 ## Screenshots and demo
 
 **Screenshots of the running application still need to be added before submission.** Capture these after starting the app with MongoDB connected:
@@ -164,16 +166,7 @@ No hosted demo is configured yet. Add its URL here only after deployment.
 
 ## Code0 development log
 
-The assessment asks for 3–5 real Code0 activities, what the extension helped with, what you verified independently, and the outcome. **The entries below are prompts to complete, not claims that Code0 has already been used.** Replace each pending row with your actual session notes before submitting.
-
-| # | Activity to run in Code0 | What to verify independently | Outcome to record |
-| --- | --- | --- | --- |
-| 1 | Ask Code0 to trace incident creation from the React form through the Express route to the Mongoose model. | Check the explanation against `client/src/App.jsx`, `server/src/app.js`, and `server/src/models/Incident.js`. | **Pending:** summarize what Code0 clarified and one detail you confirmed. |
-| 2 | Ask Code0 to review incident validation and API error handling, including malformed JSON and invalid status values. | Inspect the relevant schema and route handler, then run `npm test`. | **Pending:** record the finding, your verification, and test outcome. |
-| 3 | Ask Code0 to explain the MongoDB model, index, and list filters. | Compare its explanation with the Mongoose schema and make a filtered request with MongoDB connected. | **Pending:** record the query or model behavior you confirmed. |
-| 4 | Ask Code0 to investigate a concrete bug or improve a small component after observing the app. | Review the proposed diff yourself; rerun the relevant test or production build. | **Pending:** name the change and explain why you accepted it. |
-
-Do not leave these entries as pending in the final submission. The extension is available from the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
+Code0 is installed locally as `frigga.code0` version `2.3.9`. That verifies installation, not completed use. The assessment asks for 3–5 real activities, what Code0 helped with, what was independently verified, and the outcome. The [Code0 evidence worksheet](docs/CODE0_EVIDENCE.md) has four repository-specific prompts and fields for session notes and screenshots. Complete it from actual Code0 responses before submission; no activity is claimed here as completed. See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
 
 ## Known limitations
 
@@ -181,13 +174,13 @@ Do not leave these entries as pending in the final submission. The extension is 
 - Sample incidents are preview-only. Incident changes persist only when MongoDB is connected.
 - Service uptime values and some recent activity shown in the dashboard are illustrative, not collected from live infrastructure.
 - The API returns at most 100 incidents; pagination and deletion are not implemented.
-- Screenshots, Code0 session notes, and a hosted demo remain to be added if available.
+- Running-app screenshots and completed Code0 session notes remain to be added before submission.
 
 ## Submission checklist
 
 - [ ] Run the app with MongoDB and verify incident creation and status updates persist.
 - [ ] Add dashboard and incident-detail screenshots under `docs/screenshots/`.
-- [ ] Complete and verify 3–5 Code0 activity notes above.
+- [ ] Complete and verify 3–5 Code0 activity notes using [docs/CODE0_EVIDENCE.md](docs/CODE0_EVIDENCE.md).
 - [ ] Confirm the repository is public and include its URL in the submission.
 - [ ] Add a deployed demo URL if you deploy the project.
 - [ ] Keep `.env` files and database credentials out of Git.
