@@ -25,10 +25,11 @@ During a service disruption, responders need one place to answer three questions
 
 | Area | What you can do |
 | --- | --- |
-| Incident overview | Scan open incidents, critical priority, resolutions today, and services affected. |
+| Dashboard | Start from a focused summary of open incidents, critical priority, resolutions today, and affected services. |
 | Create | Record a title, service, severity, owner, and summary with client and Mongoose validation. |
-| Triage | Search incident details, filter by status and severity, sort by recency or severity, and page through results. |
+| Incidents | Use a dedicated response queue to search incident details, filter by status and severity, sort, and page through results. |
 | Respond | Open incident details, move an incident through its lifecycle, and add updates to its persisted timeline. |
+| Services and analytics | Open separate pages for incident-derived service status and incident counts by date, status, and priority. |
 | Workspace | Open notifications and recent activity, edit the local display name, and use keyboard search (`Ctrl/Cmd+K`). |
 | API | Create, read, filter, update, and append timeline updates through REST endpoints. |
 | Resilience | See API connection state, retry loading, and receive clear errors when a save fails. |

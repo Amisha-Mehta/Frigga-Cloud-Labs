@@ -119,7 +119,7 @@ function App() {
   const navigate = (view, target) => {
     setActiveView(view);
     setMenu('');
-    window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const createIncident = async form => {
@@ -186,7 +186,7 @@ function App() {
         <NavButton label="Overview" icon={<LayoutDashboard size={17} />} active={activeView === 'Overview'} onClick={() => navigate('Overview', 'top')} />
         <NavButton label="Incidents" icon={<AlertCircle size={17} />} active={activeView === 'Incidents'} count={active.length} onClick={() => navigate('Incidents', 'incidents')} />
         <NavButton label="Services" icon={<Cloud size={17} />} active={activeView === 'Services'} onClick={() => navigate('Services', 'services')} />
-        <NavButton label="Uptime" icon={<Gauge size={17} />} active={activeView === 'Uptime'} onClick={() => navigate('Uptime', 'uptime')} />
+        <NavButton label="Analytics" icon={<Gauge size={17} />} active={activeView === 'Analytics'} onClick={() => navigate('Analytics', 'analytics')} />
       </nav>
       <div className="nav-label nav-label-spaced">PREFERENCES</div>
       <nav className="side-nav">
@@ -213,16 +213,21 @@ function App() {
       </header>
 
       <div className="content">
-        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />{dateLabel}</div><h1>{greeting}, {userName.split(' ')[0]} <span className="wave">✳</span></h1><p>Here’s the latest from your cloud operations workspace.</p></div><button className="primary-button" onClick={() => setModal('create')}><Plus size={17} />Create incident</button></div>
+        <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />{activeView === 'Overview' ? dateLabel : 'CLOUDPULSE WORKSPACE'}</div><h1>{activeView === 'Overview' ? <>{greeting}, {userName.split(' ')[0]} <span className="wave">✳</span></> : activeView}</h1><p>{activeView === 'Overview' ? 'Here’s your incident response at a glance.' : pageDescription(activeView)}</p></div>{(activeView === 'Overview' || activeView === 'Incidents') && <button className="primary-button" onClick={() => setModal('create')}><Plus size={17} />Create incident</button>}</div>
         {!connected && <div className="connection-banner"><span className="banner-icon"><AlertCircle size={17} /></span><div><b>Live data isn’t available right now</b><p>{error || 'Check that the API is running and MongoDB is connected.'}</p></div><button className="banner-action" onClick={() => refresh()}><RefreshCw size={14} />Try again</button></div>}
 
+        {activeView === 'Overview' && <>
         <section className="metrics" aria-label="Incident summary">
           <Metric label="Open incidents" value={active.length} icon={<Activity size={17} />} note="Across all services" tone="blue" onClick={() => { setStatus('All statuses'); setSeverity('All severities'); setQuery(''); navigate('Incidents', 'incidents'); }} />
           <Metric label="Critical priority" value={critical} icon={<AlertCircle size={17} />} note={critical ? 'Needs immediate attention' : 'No critical incidents'} tone="red" onClick={() => { setStatus('All statuses'); setSeverity('Critical'); setQuery(''); navigate('Incidents', 'incidents'); }} />
           <Metric label="Resolved today" value={resolvedToday} icon={<Check size={17} />} note="Closed by your team" tone="green" onClick={() => { setStatus('Resolved'); setSeverity('All severities'); setQuery(''); navigate('Incidents', 'incidents'); }} />
           <Metric label="Services affected" value={new Set(active.map(item => item.service)).size} icon={<Cloud size={17} />} note={`${servicesCount} services in your queue`} tone="purple" onClick={() => navigate('Services', 'services')} />
         </section>
+        <section className="dashboard-welcome"><div className="dashboard-welcome-copy"><span className="welcome-icon"><Sparkles size={17} /></span><div><b>Your response room is ready</b><p>Review the latest work here, then open Incidents, Services, or Analytics for the full view.</p></div></div><button className="secondary-button" onClick={() => navigate('Incidents', 'incidents')}>Open incident queue <ArrowRight size={14} /></button></section>
+        <section className="dashboard-activity"><div className="section-head"><div><span className="section-kicker">LATEST UPDATES</span><h2>Recent incident activity</h2><p>New status changes and responder notes.</p></div><button className="secondary-button" onClick={() => setModal('activity')}>View activity <ArrowRight size={14} /></button></div><ActivityList incidents={incidents} onSelect={item => setSelected(item)} /></section>
+        </>}
 
+        {activeView === 'Incidents' && <>
         <section className="section-head" id="incidents"><div><div className="section-title-row"><span className="section-kicker">RESPONSE QUEUE</span><span className="section-count">{filtered.length}</span></div><h2>Incident overview</h2><p>Stay on top of active work and keep every response moving.</p></div><div className="section-actions"><span className="updated-label"><span className={connected ? 'tiny-green' : 'tiny-amber'} />{connected ? 'Synced just now' : 'Showing last loaded data'}</span><button className="secondary-button" onClick={() => setModal('activity')}><Activity size={15} />Activity log</button></div></section>
 
         <section className="incident-panel">
@@ -237,12 +242,10 @@ function App() {
           </tbody></table></div>
           <div className="table-footer"><span>Showing <b>{filtered.length ? (page - 1) * PAGE_SIZE + 1 : 0}–{Math.min(page * PAGE_SIZE, filtered.length)}</b> of <b>{filtered.length}</b> incidents</span><div className="pagination"><button disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} aria-label="Previous page"><ArrowDown size={14} className="rotate" /></button><span>Page <b>{page}</b> of <b>{totalPages}</b></span><button disabled={page >= totalPages} onClick={() => setPage(value => Math.min(totalPages, value + 1))} aria-label="Next page"><ArrowDown size={14} className="flip" /></button></div><button className="view-all" onClick={() => { setQuery(''); setStatus('All statuses'); setSeverity('All severities'); setSort('newest'); setPage(1); }}>Clear filters <X size={14} /></button></div>
         </section>
+        </>}
 
-        <section className="lower-grid"><div className="lower-card service-card" id="services"><div className="lower-title"><div><span className="mini-icon blue-icon"><Cloud size={15} /></span><div><h3>Service health</h3><small>Incident signals across your services</small></div></div><button className="text-icon-button" aria-label="View services" onClick={() => navigate('Services', 'services')}><ArrowUpRight size={16} /></button></div><div className={`health-summary ${critical ? 'needs-attention' : ''}`}><div><b>{critical ? 'Critical incident needs attention' : active.length ? 'Response teams are active' : 'All clear right now'}</b><small>{active.length ? `${active.length} open incident${active.length === 1 ? '' : 's'} across ${new Set(active.map(item => item.service)).size} services` : 'No open incidents in the response queue'}</small></div><span className="health-check">{critical ? <AlertCircle size={15} /> : <Check size={15} />}</span></div><div className="service-bars">{serviceRows(incidents).map(service => <button className="service-row" key={service.name} onClick={() => { setQuery(service.name); navigate('Incidents', 'incidents'); }}><span className="service-name"><i className={service.open ? 'service-dot warning' : 'service-dot'} />{service.name}</span><span className="service-status-track"><i style={{ width: `${service.health}%` }} className={service.health < 90 ? 'bar-watch' : ''} /></span><b>{service.open ? `${service.open} open` : 'Healthy'}</b></button>)}{!serviceRows(incidents).length && <div className="no-services">Create an incident to see affected services here.</div>}</div><div className="card-foot"><span>Incident-derived service status</span><button onClick={() => navigate('Services', 'services')}>View service details <ArrowRight size={13} /></button></div></div>
-          <div className="lower-card activity-card"><div className="lower-title"><div><span className="mini-icon violet-icon"><Activity size={15} /></span><div><h3>Recent activity</h3><small>Latest incident changes</small></div></div><button className="text-icon-button" aria-label="Open activity log" onClick={() => setModal('activity')}><ArrowUpRight size={16} /></button></div><ActivityList incidents={incidents} onSelect={item => setSelected(item)} /><div className="card-foot"><span>{connected ? 'Updates saved to MongoDB' : 'Local preview only'}</span><button onClick={() => setModal('activity')}>Full activity log <ArrowRight size={13} /></button></div></div>
-        </section>
-
-        <section className="uptime-strip" id="uptime"><div className="uptime-intro"><span className="mini-icon green-icon"><Gauge size={15} /></span><div><b>Reliability snapshot</b><small>Service uptime metrics are illustrative in this assessment</small></div></div><div className="uptime-stat"><span>Last 24 hours</span><b>99.98%</b></div><div className="uptime-stat"><span>Incident response</span><b>{active.length ? `${active.length} in progress` : 'All clear'}</b></div><button onClick={() => setModal('help')}>How this works <CircleHelp size={14} /></button></section>
+        {activeView === 'Services' && <ServicesPage incidents={incidents} active={active} critical={critical} onOpenIncidents={service => { setQuery(service || ''); setStatus('All statuses'); setSeverity('All severities'); navigate('Incidents', 'incidents'); }} />}
+        {activeView === 'Analytics' && <AnalyticsPage incidents={incidents} active={active} resolvedToday={resolvedToday} onHelp={() => setModal('help')} />}
 
         <footer className="footer"><span>CloudPulse <b>·</b> Calm, clear incident response.</span><span><button onClick={() => setModal('help')}>Documentation <ExternalLink size={12} /></button><button onClick={() => refresh()}><span className={connected ? 'tiny-green' : 'tiny-amber'} />System status</button></span></footer>
       </div>
@@ -280,6 +283,55 @@ function ActivityList({ incidents, onSelect }) {
     return <button className="activity-event" key={item._id} onClick={() => onSelect(item)}><span className={`activity-node node-${index % 3}`}><Activity size={12} /></span><span className="activity-copy"><b>{item.owner}</b><span>{lastUpdate?.message || `${item.status} · ${item.title}`}</span><small>{item.service} · {timeAgo(lastUpdate?.at || item.updatedAt)}</small></span><ArrowUpRight size={14} /></button>;
   })}</div>;
 }
+
+function pageDescription(view) {
+  return {
+    Incidents: 'Search, triage, and update every active response.',
+    Services: 'See which services are involved in the current incident queue.',
+    Analytics: 'Understand incident volume, priority, and resolution status.'
+  }[view] || 'Cloud operations workspace';
+}
+
+function ServicesPage({ incidents, active, critical, onOpenIncidents }) {
+  const services = [...new Set(incidents.map(item => item.service).filter(Boolean))].sort().map(name => {
+    const records = incidents.filter(item => item.service === name);
+    const open = records.filter(item => item.status !== 'Resolved');
+    return { name, total: records.length, open: open.length, critical: open.filter(item => item.severity === 'Critical').length, latest: records.slice().sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))[0] };
+  });
+  return <div className="page-stack">
+    <section className="page-summary-row"><InfoCard label="Services with incidents" value={services.length} note="Based on saved incident records" icon={<Cloud size={18} />} tone="blue" /><InfoCard label="Currently affected" value={services.filter(item => item.open).length} note="At least one open incident" icon={<Activity size={18} />} tone="purple" /><InfoCard label="Critical response" value={critical} note={`${active.length} open incidents total`} icon={<AlertCircle size={18} />} tone="red" /></section>
+    <section className="page-section"><div className="page-section-heading"><div><span className="section-kicker">SERVICE DIRECTORY</span><h2>Services in the response queue</h2><p>Status here is derived from incidents in CloudPulse. This app does not collect live infrastructure health.</p></div><span className="section-count">{services.length} services</span></div>
+      {services.length ? <div className="service-directory">{services.map(service => <article className="directory-card" key={service.name}><div className="directory-card-head"><span className={`directory-icon ${service.open ? 'has-open' : ''}`}><Server size={19} /></span><span className={`directory-status ${service.open ? 'status-warning' : 'status-healthy'}`}><i />{service.open ? 'Incident open' : 'Resolved'}</span></div><h3>{service.name}</h3><p>{service.total} incident record{service.total === 1 ? '' : 's'} · {service.open} open</p><div className="directory-metric"><span>Priority</span>{service.critical ? <Severity severity="Critical" /> : service.open ? <span className="normal-priority">Response in progress</span> : <span className="normal-priority">No active incidents</span>}</div><div className="directory-foot"><span>Last updated {timeAgo(service.latest?.updatedAt)}</span><button onClick={() => onOpenIncidents(service.name)}>View incidents <ArrowRight size={14} /></button></div></article>)}</div> : <div className="page-empty"><Cloud size={24} /><b>No service records yet</b><p>Create an incident and add a service to see it listed here.</p><button className="primary-button" onClick={() => onOpenIncidents('')}>Browse incidents</button></div>}
+    </section>
+  </div>;
+}
+
+function AnalyticsPage({ incidents, active, resolvedToday, onHelp }) {
+  const statusRows = STATUSES.map(name => ({ name, count: incidents.filter(item => item.status === name).length }));
+  const severityRows = SEVERITIES.map(name => ({ name, count: incidents.filter(item => item.severity === name).length }));
+  const maxStatus = Math.max(...statusRows.map(row => row.count), 1);
+  const maxSeverity = Math.max(...severityRows.map(row => row.count), 1);
+  const trend = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (6 - index));
+    const count = incidents.filter(item => item.createdAt && new Date(item.createdAt).toDateString() === date.toDateString()).length;
+    return { day: date.toLocaleDateString('en-US', { weekday: 'short' }), count };
+  });
+  const peak = Math.max(...trend.map(item => item.count), 1);
+  const resolved = incidents.filter(item => item.status === 'Resolved').length;
+  return <div className="page-stack" id="analytics">
+    <section className="page-summary-row"><InfoCard label="Incident records" value={incidents.length} note="Saved in this workspace" icon={<Activity size={18} />} tone="blue" /><InfoCard label="Open right now" value={active.length} note="Not yet resolved" icon={<AlertCircle size={18} />} tone="red" /><InfoCard label="Resolved today" value={resolvedToday} note={`${resolved} resolved in total`} icon={<Check size={18} />} tone="green" /></section>
+    <section className="page-section"><div className="page-section-heading"><div><span className="section-kicker">INCIDENT ANALYTICS</span><h2>Response patterns</h2><p>Counts are calculated from the incident records stored in this workspace.</p></div><button className="secondary-button" onClick={onHelp}><CircleHelp size={15} />About these metrics</button></div>
+      <div className="analytics-grid"><article className="analytics-card trend-card"><div className="analytics-card-title"><div><h3>Incidents created</h3><p>Daily count · last 7 days</p></div><span className="mini-icon blue-icon"><ArrowDownUp size={16} /></span></div><div className="trend-chart">{trend.map(item => <div className="trend-column" key={item.day} title={`${item.count} incidents on ${item.day}`}><b>{item.count}</b><div className="trend-track"><i style={{ height: `${Math.max(7, (item.count / peak) * 100)}%` }} /></div><span>{item.day}</span></div>)}</div><p className="chart-note">This chart uses each incident’s creation date. It does not represent service uptime.</p></article>
+        <article className="analytics-card"><div className="analytics-card-title"><div><h3>By status</h3><p>Current workflow stage</p></div><span className="mini-icon violet-icon"><ListFilter size={16} /></span></div><Distribution rows={statusRows} max={maxStatus} kind="status" /></article>
+        <article className="analytics-card"><div className="analytics-card-title"><div><h3>By priority</h3><p>Incident severity mix</p></div><span className="mini-icon red-icon"><AlertCircle size={16} /></span></div><Distribution rows={severityRows} max={maxSeverity} kind="severity" /></article>
+        <article className="analytics-card telemetry-card"><div className="telemetry-icon"><Gauge size={20} /></div><h3>Uptime monitoring isn’t connected</h3><p>CloudPulse currently tracks incident workflows. It has no infrastructure monitoring source, so uptime percentages would be misleading.</p><button onClick={onHelp}>See project limitations <ArrowRight size={14} /></button></article>
+      </div>
+    </section>
+  </div>;
+}
+
+function InfoCard({ label, value, note, icon, tone }) { return <article className="info-card"><span className={`info-card-icon ${tone}`}>{icon}</span><div><span>{label}</span><b>{value}</b><small>{note}</small></div></article>; }
+function Distribution({ rows, max, kind }) { return <div className="distribution-list">{rows.map(row => <div className="distribution-row" key={row.name}><div><span>{row.name}</span><b>{row.count}</b></div><div className="distribution-track"><i className={`${kind} ${row.name.toLowerCase()}`} style={{ width: `${row.count ? Math.max(4, (row.count / max) * 100) : 0}%` }} /></div></div>)}</div>; }
 
 function CreateIncident({ onClose, onSave }) {
   const [form, setForm] = useState({ title: '', service: '', severity: 'Medium', owner: localStorage.getItem('cloudpulse-user') || 'Amisha Mehta', summary: '' });
