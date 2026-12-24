@@ -112,6 +112,8 @@ cp server/.env.example server/.env
 
 On Windows PowerShell, use `Copy-Item server/.env.example server/.env`. Edit `server/.env` only if your MongoDB URI or ports differ. The file is ignored by Git; **never commit database credentials**.
 
+During local development, Vite forwards `/api` requests to the Express server at `http://127.0.0.1:4000`. You do not need to set `VITE_API_URL` for the local setup.
+
 ### 4. Check the database and start the app
 
 ```sh
