@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+  <title id="title">CloudPulse MERN architecture</title>
+  <desc id="desc">React and Vite connect to an Express and Node API, which stores incidents in MongoDB.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f8ff"/><stop offset="1" stop-color="#f3faf7"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4286f4"/><stop offset="1" stop-color="#2866d5"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#41bb8b"/><stop offset="1" stop-color="#16865e"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#263b5b" flood-opacity=".10"/></filter>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6d91c9"/></marker>
+  </defs>
+  <rect width="1200" height="390" rx="24" fill="url(#bg)"/>
+  <circle cx="1100" cy="20" r="130" fill="#dceaff" opacity=".45"/>
+  <circle cx="90" cy="370" r="150" fill="#dff5eb" opacity=".5"/>
+  <text x="56" y="62" fill="#8190a5" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2.5">CLOUDPULSE · REQUEST AND DATA FLOW</text>
+  <text x="56" y="96" fill="#1b2a40" font-family="Arial,sans-serif" font-size="24" font-weight="700">A simple, full-stack incident workflow</text>
+  <g filter="url(#shadow)">
+    <rect x="60" y="135" width="290" height="190" rx="18" fill="#fff"/>
+    <rect x="455" y="135" width="290" height="190" rx="18" fill="#fff"/>
+    <rect x="850" y="135" width="290" height="190" rx="18" fill="#fff"/>
+  </g>
+  <path d="M350 230H440" stroke="#7b9ac8" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <path d="M745 230H835" stroke="#7b9ac8" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <rect x="352" y="176" width="89" height="25" rx="12" fill="#eaf1ff"/><text x="396" y="193" text-anchor="middle" fill="#4c75b5" font-family="Arial,sans-serif" font-size="11" font-weight="700">JSON · REST</text>
+  <rect x="747" y="176" width="87" height="25" rx="12" fill="#e8f7ef"/><text x="790" y="193" text-anchor="middle" fill="#39876b" font-family="Arial,sans-serif" font-size="11" font-weight="700">MONGOOSE</text>
+  <rect x="82" y="158" width="43" height="43" rx="12" fill="url(#blue)"/>
+  <path d="M91 180h7l4-11 5 19 4-8h7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="139" y="177" fill="#213149" font-family="Arial,sans-serif" font-size="16" font-weight="700">React + Vite</text>
+  <text x="139" y="196" fill="#8492a6" font-family="Arial,sans-serif" font-size="12">Frontend · localhost:5173</text>
+  <path d="M84 226h242" stroke="#edf0f5"/>
+  <text x="86" y="253" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Incident dashboard and forms</text>
+  <text x="86" y="277" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Search, filters, and status updates</text>
+  <text x="86" y="301" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Accessible API error feedback</text>
+  <rect x="477" y="158" width="43" height="43" rx="12" fill="#eef3fb"/>
+  <text x="498" y="187" text-anchor="middle" fill="#456b9f" font-family="Arial,sans-serif" font-size="18" font-weight="700">JS</text>
+  <text x="534" y="177" fill="#213149" font-family="Arial,sans-serif" font-size="16" font-weight="700">Express + Node.js</text>
+  <text x="534" y="196" fill="#8492a6" font-family="Arial,sans-serif" font-size="12">REST API · localhost:4000</text>
+  <path d="M479 226h242" stroke="#edf0f5"/>
+  <text x="481" y="253" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Validates and routes requests</text>
+  <text x="481" y="277" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Returns clear HTTP status codes</text>
+  <text x="481" y="301" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Applies Mongoose model rules</text>
+  <rect x="872" y="158" width="43" height="43" rx="12" fill="url(#green)"/>
+  <path d="M891 169c-8 0-12 9-10 19 2 9 10 11 15 5 6-7 4-24-5-24Zm-2 7c3-3 7 0 6 5-1 6-7 8-9 4-1-3 0-7 3-9Z" fill="#fff"/>
+  <text x="929" y="177" fill="#213149" font-family="Arial,sans-serif" font-size="16" font-weight="700">MongoDB</text>
+  <text x="929" y="196" fill="#8492a6" font-family="Arial,sans-serif" font-size="12">Document database</text>
+  <path d="M874 226h242" stroke="#edf0f5"/>
+  <text x="876" y="253" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Incident records and timestamps</text>
+  <text x="876" y="277" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Severity, owner, and status</text>
+  <text x="876" y="301" fill="#5c6b81" font-family="Arial,sans-serif" font-size="12">Response update history</text>
+  <text x="600" y="361" text-anchor="middle" fill="#9aa6b6" font-family="Arial,sans-serif" font-size="11">Local MongoDB or MongoDB Atlas · Connection string stays in server/.env</text>
+</svg>

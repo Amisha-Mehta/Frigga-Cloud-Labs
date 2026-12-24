@@ -1,119 +1,193 @@
+<div align="center">
+
 # CloudPulse
 
-CloudPulse is a small incident response workspace for cloud operations teams. It helps responders record service disruptions, see severity and ownership at a glance, and move incidents through investigation, identification, monitoring, and resolution.
+### A calmer incident response workspace for cloud teams
+
+Track service incidents, keep ownership visible, and move each issue from investigation to resolution.
+
+![MERN stack](https://img.shields.io/badge/stack-MERN-28785b?style=flat-square)
+![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-3776ab?style=flat-square)
+![Node.js](https://img.shields.io/badge/backend-Node.js%20%2B%20Express-43853d?style=flat-square)
+![MongoDB](https://img.shields.io/badge/database-MongoDB-2f855a?style=flat-square)
+
+[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [API](#api-reference) · [Code0 log](#code0-development-log) · [Screenshots](#screenshots-and-demo)
+
+</div>
+
+---
+
+## The problem
+
+During a service disruption, responders need one place to answer three questions quickly: **what is affected, who owns the response, and what happens next?** CloudPulse gives a small operations team a shared incident list and a lightweight response workflow.
 
 ## Features
 
-- Incident dashboard with active, critical, resolved, and monitored service summaries.
-- Create incidents with title, service, severity, owner, and a validated summary.
-- Search incidents by title, service, or owner; filter by status and severity.
-- Open an incident detail panel and update its status.
-- Append incident timeline updates through the API.
-- Responsive layout with sample data when the API or MongoDB is unavailable.
-- Express API with input validation, useful HTTP errors, and Mongoose persistence.
+| Area | What you can do |
+| --- | --- |
+| Incident overview | Scan active and critical incidents, resolved incidents, and monitored services. |
+| Create | Record a title, service, severity, owner, and summary with validation. |
+| Triage | Search by title, service, or owner; filter by status and severity. |
+| Respond | Open incident details and move an incident through Investigating, Identified, Monitoring, and Resolved. |
+| API | Create, read, filter, update, and append timeline updates through REST endpoints. |
+| Resilience | Preview sample incidents if the API or database is unavailable; persisted changes require MongoDB. |
 
-## Stack and architecture
+### Incident lifecycle
 
-- **MongoDB + Mongoose** store incidents and timeline updates.
-- **Express + Node.js** expose the REST API in `server/src`.
-- **React + Vite** render the dashboard in `client/src`.
-- `client/src/App.jsx` calls `/api/incidents`; `server/src/app.js` validates and handles requests; `server/src/models/Incident.js` defines the data model.
-
-```text
-React / Vite (5173)  ->  Express API (4000)  ->  MongoDB (27017)
+```mermaid
+flowchart LR
+    A[Investigating] --> B[Identified]
+    B --> C[Monitoring]
+    C --> D[Resolved]
+    A --> D
+    B --> D
 ```
 
-## Requirements
+## Technology
 
-- Node.js 20 or newer and npm.
-- A local MongoDB Community Server, Docker Desktop, or a MongoDB Atlas cluster.
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Frontend | React 18, Vite, Lucide | Dashboard, incident forms, filters, and details |
+| API | Node.js, Express | REST endpoints, request validation, and error responses |
+| Data | MongoDB, Mongoose | Incident records, status, timestamps, and update history |
+| Local services | Docker Compose (optional) | Starts MongoDB for local development |
+| Tests | Node.js test runner | API route and schema validation checks |
+
+## Architecture
+
+![CloudPulse architecture diagram](docs/assets/architecture.svg)
+
+```mermaid
+flowchart LR
+    Person[Responder] --> UI[React + Vite<br/>localhost:5173]
+    UI -->|JSON over /api| API[Express + Node.js<br/>localhost:4000]
+    API -->|Mongoose| DB[(MongoDB<br/>cloudpulse database)]
+```
+
+The browser calls the Express API. The API validates request data and uses the Mongoose incident model to read and write MongoDB documents. The client can render sample data when the API is unavailable; sample data is not saved.
+
+| Project area | Purpose |
+| --- | --- |
+| `client/src/App.jsx` | Dashboard, incident workflows, and API calls |
+| `client/src/styles.css` | Responsive visual styling |
+| `server/src/app.js` | Express routes and centralized error handling |
+| `server/src/models/Incident.js` | MongoDB schema, constraints, and index |
+| `server/src/index.js` | MongoDB connection and API startup |
+| `server/scripts/check-db.js` | Standalone database connection check |
 
 ## Run locally
 
-1. Start MongoDB locally with Docker:
+### Requirements
 
-   ```sh
-   docker compose up -d mongodb
-   ```
+- Node.js 20 or newer and npm.
+- MongoDB Community Server, Docker Desktop, or a MongoDB Atlas cluster.
 
-   Or use an existing local MongoDB instance and set `MONGODB_URI` to its connection string.
+### 1. Start MongoDB locally
 
-2. Install the dependencies:
+With Docker installed, start the included MongoDB service:
 
-   ```sh
-   npm install
-   npm --prefix server install
-   npm --prefix client install
-   ```
+```sh
+docker compose up -d mongodb
+```
 
-3. Copy `server/.env.example` to `server/.env` and adjust the values if needed. The defaults work with the Docker command above.
+The default connection is `mongodb://127.0.0.1:27017/cloudpulse`.
 
-4. Start both applications from the project root:
+### 2. Install dependencies
 
-   ```sh
-   npm run dev
-   ```
+Run from the repository root:
 
-5. Open <http://localhost:5173>. The API is at <http://localhost:4000/api/health>.
+```sh
+npm install
+npm --prefix server install
+npm --prefix client install
+```
 
-### Connect MongoDB Atlas
+### 3. Configure the API
 
-If MongoDB is not installed locally, use an Atlas cluster:
+Copy the example environment file:
 
-1. Create a cluster in MongoDB Atlas and add a **database user** for the app. Atlas application accounts and database users are separate.
-2. Add your current development IP to the project IP access list.
-3. In Atlas, choose **Connect → Drivers** and copy the Node.js connection string.
-4. Put the URI in `server/.env` as `MONGODB_URI`, replace the username, password, and database name, and keep the file out of Git. URI-reserved characters in credentials must be percent-encoded.
-5. Start the app with `npm run dev`. The API logs `Connected to MongoDB` after a successful database connection. Create an incident in the UI to verify persistence.
+```sh
+cp server/.env.example server/.env
+```
 
-Atlas connection setup is documented in [MongoDB's driver connection guide](https://www.mongodb.com/docs/atlas/driver-connection/). Atlas only accepts client connections from addresses on the project's IP access list, and requires a database user.
+On Windows PowerShell, use `Copy-Item server/.env.example server/.env`. Edit `server/.env` only if your MongoDB URI or ports differ. The file is ignored by Git; **never commit database credentials**.
 
-## API
+### 4. Check the database and start the app
 
-| Method | Endpoint | Purpose |
+```sh
+npm run check:db
+npm run dev
+```
+
+Open the frontend at <http://localhost:5173>. Check the API at <http://localhost:4000/api/health>.
+
+### MongoDB Atlas
+
+For Atlas, create a cluster and a **database user**, add your development IP to the project's IP access list, then select **Connect → Drivers** and copy the Node.js URI. Set that URI as `MONGODB_URI` in the untracked `server/.env` file. Percent-encode reserved URI characters in the username or password. See [MongoDB's Atlas driver connection guide](https://www.mongodb.com/docs/atlas/driver-connection/) for the current steps.
+
+## API reference
+
+Base URL: `http://localhost:4000/api`
+
+| Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/api/health` | API readiness |
-| GET | `/api/incidents` | List, search (`q`), and filter (`status`, `severity`) incidents |
-| POST | `/api/incidents` | Create an incident |
-| GET | `/api/incidents/:id` | Read one incident |
-| PATCH | `/api/incidents/:id` | Update incident fields such as status |
-| POST | `/api/incidents/:id/updates` | Append a timeline update |
+| `GET` | `/health` | Check that the API is responding |
+| `GET` | `/incidents` | List incidents; supports `q`, `status`, and `severity` query parameters |
+| `POST` | `/incidents` | Create an incident |
+| `GET` | `/incidents/:id` | Read one incident |
+| `PATCH` | `/incidents/:id` | Update incident fields, including status |
+| `POST` | `/incidents/:id/updates` | Append a timeline update |
 
-## Tests and production build
+Incident fields include `title`, `service`, `severity`, `status`, `owner`, and `summary`. Severity values are `Critical`, `High`, `Medium`, and `Low`. Status values are `Investigating`, `Identified`, `Monitoring`, and `Resolved`.
+
+## Tests and build
 
 ```sh
 npm test
 npm run build
+npm run check:db
 ```
 
-The API tests cover schema validation, health, create/read/filter/update/timeline routes, and common error responses. They use a small in-memory model stub, so they run without a MongoDB service. For a database-backed manual check, start MongoDB and use the UI to create an incident and update its status.
+The automated suite covers schema validation and the health, create, read, filter, update, timeline, and error-response API flows. Route tests use an in-memory model stub so they do not require MongoDB. `check:db` verifies the configured MongoDB URI separately; use the UI to confirm a real incident persists when MongoDB is connected.
 
-To check the configured database URI independently, run `npm run check:db` after setting up `server/.env`.
+## Screenshots and demo
 
-## Screenshots / demo
+**Screenshots of the running application still need to be added before submission.** Capture these after starting the app with MongoDB connected:
 
-The app opens in sample-data mode without MongoDB, which is useful for previewing the dashboard. For the final GitHub submission, add screenshots captured from your running app here (for example, `docs/screenshots/dashboard.png` and `docs/screenshots/incident-detail.png`) and optionally link a short screen recording. Do not claim a live hosted demo unless you deploy one.
+| Screenshot | Suggested path | What it should show |
+| --- | --- | --- |
+| Dashboard | `docs/screenshots/dashboard.png` | Incident overview, service health, and incident table |
+| Incident details | `docs/screenshots/incident-details.png` | A selected incident with owner, status, and summary |
+| Create incident (optional) | `docs/screenshots/create-incident.png` | Validated incident form |
 
-## Code0 development experience
+No hosted demo is configured yet. Add its URL here only after deployment.
 
-The assessment requires use of the **Code0 VS Code extension**. Code0 is not available in this coding environment, so the activities below are a record template, not a claim that Code0 was run. Before submitting, open this repository in VS Code, use the extension for the listed tasks, verify its suggestions yourself, then replace the status and notes with what actually happened. Keep a screenshot or brief prompt/output note if you want evidence for the reviewer.
+## Code0 development log
 
-1. **Review the incident workflow and component structure.** Ask Code0 to explain the dashboard and trace incident create/update flow. Independently verify its explanation against `client/src/App.jsx` and the API routes. Record one accurate explanation you can give in an interview. **Status: run and record.**
-2. **Review API validation and error handling.** Ask Code0 to inspect incident input validation and HTTP error responses. Verify its findings against `server/src/app.js` and `server/src/models/Incident.js`, then run `npm test`. **Status: run and record.**
-3. **Review the MongoDB model and query behavior.** Ask Code0 to explain the incident schema, indexes, and list filters. Check the explanation against the model and test a query with MongoDB running. **Status: run and record.**
-4. **Debug or refactor a concrete issue.** Ask Code0 to inspect a failing test or a UI/API bug you observe, apply one suggested fix, and rerun the affected test/build. Record the bug, suggestion, independent check, and final outcome. **Status: run and record.**
+The assessment asks for 3–5 real Code0 activities, what the extension helped with, what you verified independently, and the outcome. **The entries below are prompts to complete, not claims that Code0 has already been used.** Replace each pending row with your actual session notes before submitting.
+
+| # | Activity to run in Code0 | What to verify independently | Outcome to record |
+| --- | --- | --- | --- |
+| 1 | Ask Code0 to trace incident creation from the React form through the Express route to the Mongoose model. | Check the explanation against `client/src/App.jsx`, `server/src/app.js`, and `server/src/models/Incident.js`. | **Pending:** summarize what Code0 clarified and one detail you confirmed. |
+| 2 | Ask Code0 to review incident validation and API error handling, including malformed JSON and invalid status values. | Inspect the relevant schema and route handler, then run `npm test`. | **Pending:** record the finding, your verification, and test outcome. |
+| 3 | Ask Code0 to explain the MongoDB model, index, and list filters. | Compare its explanation with the Mongoose schema and make a filtered request with MongoDB connected. | **Pending:** record the query or model behavior you confirmed. |
+| 4 | Ask Code0 to investigate a concrete bug or improve a small component after observing the app. | Review the proposed diff yourself; rerun the relevant test or production build. | **Pending:** name the change and explain why you accepted it. |
+
+Do not leave these entries as pending in the final submission. The extension is available from the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
 
 ## Known limitations
 
-- This assessment build has no authentication or role-based access control.
-- The sample incidents are in-memory preview data. Changes are saved only when MongoDB is connected.
-- Service uptime values and recent activity are illustrative UI data, not collected from real infrastructure.
-- The API caps list results at 100; pagination and incident deletion are not implemented.
-- A deployed public demo and screenshots need to be added by the submitter.
+- No authentication or role-based access control is included.
+- Sample incidents are preview-only. Incident changes persist only when MongoDB is connected.
+- Service uptime values and some recent activity shown in the dashboard are illustrative, not collected from live infrastructure.
+- The API returns at most 100 incidents; pagination and deletion are not implemented.
+- Screenshots, Code0 session notes, and a hosted demo remain to be added if available.
 
-## GitHub submission checklist
+## Submission checklist
 
-1. Complete the Code0 tasks above and update the activity log honestly.
-2. Start the app with MongoDB, capture the dashboard and incident detail, and add the screenshots under `docs/screenshots/`.
-3. Create a **public** GitHub repository and push this project.
-4. Put the repository URL and any deployed demo URL in your submission email. Do not commit `.env` or credentials.
+- [ ] Run the app with MongoDB and verify incident creation and status updates persist.
+- [ ] Add dashboard and incident-detail screenshots under `docs/screenshots/`.
+- [ ] Complete and verify 3–5 Code0 activity notes above.
+- [ ] Confirm the repository is public and include its URL in the submission.
+- [ ] Add a deployed demo URL if you deploy the project.
+- [ ] Keep `.env` files and database credentials out of Git.
