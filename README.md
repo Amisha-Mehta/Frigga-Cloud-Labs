@@ -26,17 +26,17 @@ React / Vite (5173)  ->  Express API (4000)  ->  MongoDB (27017)
 ## Requirements
 
 - Node.js 20 or newer and npm.
-- Docker Desktop for the included MongoDB setup, or a MongoDB instance you already have.
+- A local MongoDB Community Server, Docker Desktop, or a MongoDB Atlas cluster.
 
 ## Run locally
 
-1. Start MongoDB with Docker:
+1. Start MongoDB locally with Docker:
 
    ```sh
    docker compose up -d mongodb
    ```
 
-   Or set `MONGODB_URI` to your MongoDB connection string.
+   Or use an existing local MongoDB instance and set `MONGODB_URI` to its connection string.
 
 2. Install the dependencies:
 
@@ -55,6 +55,18 @@ React / Vite (5173)  ->  Express API (4000)  ->  MongoDB (27017)
    ```
 
 5. Open <http://localhost:5173>. The API is at <http://localhost:4000/api/health>.
+
+### Connect MongoDB Atlas
+
+If MongoDB is not installed locally, use an Atlas cluster:
+
+1. Create a cluster in MongoDB Atlas and add a **database user** for the app. Atlas application accounts and database users are separate.
+2. Add your current development IP to the project IP access list.
+3. In Atlas, choose **Connect → Drivers** and copy the Node.js connection string.
+4. Put the URI in `server/.env` as `MONGODB_URI`, replace the username, password, and database name, and keep the file out of Git. URI-reserved characters in credentials must be percent-encoded.
+5. Start the app with `npm run dev`. The API logs `Connected to MongoDB` after a successful database connection. Create an incident in the UI to verify persistence.
+
+Atlas connection setup is documented in [MongoDB's driver connection guide](https://www.mongodb.com/docs/atlas/driver-connection/). Atlas only accepts client connections from addresses on the project's IP access list, and requires a database user.
 
 ## API
 
@@ -75,6 +87,8 @@ npm run build
 ```
 
 The API tests cover schema validation, health, create/read/filter/update/timeline routes, and common error responses. They use a small in-memory model stub, so they run without a MongoDB service. For a database-backed manual check, start MongoDB and use the UI to create an incident and update its status.
+
+To check the configured database URI independently, run `npm run check:db` after setting up `server/.env`.
 
 ## Screenshots / demo
 
