@@ -25,12 +25,13 @@ During a service disruption, responders need one place to answer three questions
 
 | Area | What you can do |
 | --- | --- |
-| Incident overview | Scan active and critical incidents, resolved incidents, and monitored services. |
-| Create | Record a title, service, severity, owner, and summary with validation. |
-| Triage | Search by title, service, or owner; filter by status and severity. |
-| Respond | Open incident details and move an incident through Investigating, Identified, Monitoring, and Resolved. |
+| Incident overview | Scan open incidents, critical priority, resolutions today, and services affected. |
+| Create | Record a title, service, severity, owner, and summary with client and Mongoose validation. |
+| Triage | Search incident details, filter by status and severity, sort by recency or severity, and page through results. |
+| Respond | Open incident details, move an incident through its lifecycle, and add updates to its persisted timeline. |
+| Workspace | Open notifications and recent activity, edit the local display name, and use keyboard search (`Ctrl/Cmd+K`). |
 | API | Create, read, filter, update, and append timeline updates through REST endpoints. |
-| Resilience | Preview sample incidents if the API or database is unavailable; persisted changes require MongoDB. |
+| Resilience | See API connection state, retry loading, and receive clear errors when a save fails. |
 
 ### Incident lifecycle
 
@@ -152,7 +153,7 @@ npm run check:db
 
 The automated suite covers schema validation and the health, create, read, filter, update, timeline, and error-response API flows. Route tests use an in-memory model stub so they do not require MongoDB. `check:db` verifies the configured MongoDB URI separately; use the UI to confirm a real incident persists when MongoDB is connected.
 
-Latest local verification: `npm test` passed all 7 tests and `npm run build` succeeded. `npm run check:db` could not connect because no MongoDB service was listening at `127.0.0.1:27017`; database-backed persistence has not yet been verified in this environment.
+Latest local verification: `npm test` passed all 7 tests and `npm run build` succeeded. MongoDB Atlas connectivity was confirmed with `npm run check:db`; verify create and status changes again in the refreshed UI before submission.
 
 ## Screenshots and demo
 
@@ -173,8 +174,8 @@ Code0 `frigga.code0` version `2.3.9` was used for three activities: tracing inci
 ## Known limitations
 
 - No authentication or role-based access control is included.
-- Sample incidents are preview-only. Incident changes persist only when MongoDB is connected.
-- Service uptime values and some recent activity shown in the dashboard are illustrative, not collected from live infrastructure.
+- The UI does not include authentication or role-based access control; the display name is stored in the browser only.
+- Uptime values are illustrative and are not collected from live infrastructure. Recent activity is derived from saved incidents and timeline updates.
 - The API returns at most 100 incidents; pagination and deletion are not implemented.
 - Running-app screenshots remain to be added before submission; the three Code0 session screenshots are present.
 
