@@ -230,7 +230,7 @@ Summary of the single most important gap: the app's custom JSON-syntax error bra
 
 - What I checked independently: I checked the JSON parser and central error handler in `server/src/app.js` (lines 12 and 63–69), the required fields and severity/status enums in `server/src/models/Incident.js` (lines 3–9), and `runValidators: true` in the PATCH route (line 46). I reviewed `server/src/app.test.js` and `server/src/validation.test.js`; route tests use a stub model and do not cover malformed JSON or real Mongoose update validation. I sent malformed JSON directly to a temporary in-memory Express app and got HTTP 400 with `{"error":"Request body must be valid JSON"}`. I also sent a JSON body over 20 KB and got HTTP 500 with the generic error response.
 - Test/API result and final outcome: The existing automated suite passes 7 tests. A direct request to a temporary in-memory app returned HTTP 400 for malformed JSON with `{"error":"Request body must be valid JSON"}`. A JSON request over the 20 KB limit returned HTTP 500 instead of 413. Code0 correctly identified the oversized-body gap; its claim that malformed JSON returns 500 is contradicted by the direct API check. The schema and validation tests show that missing required fields and invalid enum values are rejected; real MongoDB-backed HTTP validation remains unverified. A valid-format ID with no record maps to 404, while an invalid ID maps to 400 through the cast-error handler. No source code was changed for this review.
-- Screenshot: `docs/screenshots/code0-2.png` [add only after capture]
+- Screenshot: `docs/screenshots/code0-2.png`
 
 ## Activity 3 — Explain the MongoDB model and filtering
 
@@ -297,6 +297,6 @@ If you want, I can also point out the specific cases to verify manually against 
 ## Submission check
 
 - [ ] At least three entries describe real Code0 sessions and include independently checked outcomes; a fourth is optional.
-- [ ] Add a final-answer screenshot for each of the three completed Code0 activities without exposing credentials or private data.
+- [x] Add a screenshot for each of the three completed Code0 activities without exposing credentials or private data.
 - [ ] Any Code0-proposed code change was reviewed and tested before being described as complete.
 - [ ] README links to the completed evidence and does not describe pending work as done.

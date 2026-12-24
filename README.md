@@ -168,7 +168,7 @@ No hosted demo is configured yet. Add its URL here only after deployment.
 
 ## Code0 development log
 
-Code0 `frigga.code0` version `2.3.9` was used for three activities: tracing incident creation, reviewing API validation/error handling, and explaining the Mongoose schema and list filters. The [Code0 evidence worksheet](docs/CODE0_EVIDENCE.md) records the prompts, responses, independent checks, and outcomes. Add final-answer screenshots for all three sessions before submission. The email asks for 3–5 activities, so a fourth is optional. See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
+Code0 `frigga.code0` version `2.3.9` was used for three activities: tracing incident creation, reviewing API validation/error handling, and explaining the Mongoose schema and list filters. The [Code0 evidence worksheet](docs/CODE0_EVIDENCE.md) records the prompts, responses, independent checks, and outcomes. Screenshots of all three sessions are in [`docs/screenshots/`](docs/screenshots/). The email asks for 3–5 activities, so a fourth is optional. See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
 
 ## Known limitations
 
@@ -176,13 +176,13 @@ Code0 `frigga.code0` version `2.3.9` was used for three activities: tracing inci
 - Sample incidents are preview-only. Incident changes persist only when MongoDB is connected.
 - Service uptime values and some recent activity shown in the dashboard are illustrative, not collected from live infrastructure.
 - The API returns at most 100 incidents; pagination and deletion are not implemented.
-- Running-app screenshots and final-answer screenshots for the three Code0 sessions remain to be added before submission.
+- Running-app screenshots remain to be added before submission; the three Code0 session screenshots are present.
 
 ## Submission checklist
 
 - [ ] Run the app with MongoDB and verify incident creation and status updates persist.
 - [ ] Add dashboard and incident-detail screenshots under `docs/screenshots/`.
-- [ ] Add final-answer screenshots for the three completed Code0 activities; a fourth activity is optional.
+- [x] Add screenshots for the three completed Code0 activities; a fourth activity is optional.
 - [ ] Confirm the repository is public and include its URL in the submission.
 - [ ] Add a deployed demo URL if you deploy the project.
 - [ ] Keep `.env` files and database credentials out of Git.
