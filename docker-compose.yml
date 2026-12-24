@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - cloudpulse-data:/data/db
+
+volumes:
+  cloudpulse-data:
