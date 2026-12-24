@@ -242,37 +242,61 @@ Summary of the single most important gap: the app's custom JSON-syntax error bra
 
 **Record after reviewing the answer:**
 
-- What Code0 helped explain: [fill in]
+- What Code0 helped explain: The schema and route are unchanged from the version I reviewed; only docs files have new uncommitted changes. So my earlier citations still hold. Let me verify the filter logic once more against the code and check the tests for filter expectations.
+
+The GET route and schema are identical to what I read, so the analysis stands. Here is the summary.
+
+Incident Mongoose schema (server/src/models/Incident.js)
+Defined in incidentFields (lines 3–11) and compiled in the schema options (line 13).
+
+Path	Type	Options
+title	String	required: [true, 'Title is required'], trim: true, minlength: 4, maxlength: 100
+service	String	required: [true, 'Service is required'], trim: true, maxlength: 80
+severity	String	enum: ['Critical','High','Medium','Low'], default: 'Medium'
+status	String	enum: ['Investigating','Identified','Monitoring','Resolved'], default: 'Investigating'
+owner	String	required: [true, 'Incident owner is required'], trim: true, maxlength: 60
+summary	String	required: [true, 'Summary is required'], trim: true, minlength: 10, maxlength: 1000
+updates	array of subdocuments	each item: message (String, required: true, trim: true, maxlength: 500); at (Date, default: Date.now)
+Schema options (line 13): { timestamps: true, versionKey: false } → adds createdAt/updatedAt timestamps, drops __v. Line 14: compound index { status: 1, severity: 1, updatedAt: -1 }.
+
+Validation behavior (from Mongoose semantics, verified in the installed mongoose source, not from running Mongo):
+
+Required String paths fail on missing/empty string (Mongoose's SchemaString.checkRequired requires a string with positive length).
+minlength/maxlength fail when the (trimmed) value is shorter/longer than the limit.
+enum fails for values not in the list.
+Defaults apply only when the path is undefined (not when the field is explicitly set).
+GET /api/incidents filter logic (server/src/app.js:16-25)
+Route: app.get('/api/incidents', ...) → builds filter = {}, then:
+
+status: only applied if req.query.status is non-empty and in allowedStatuses (app.js:19). If the query has an unrecognized status (e.g. ?status=Bogus), the filter is silently skipped — no error, no filter. Same pattern for severity (app.js:20).
+q: if req.query.q is non-empty, builds $or: [{title: /<q truncated to 80 chars>/i}, {service: /.../i}, {owner: /.../i}] (app.js:21). The search term is truncated to 80 chars before building the regex. Note q is only truncated for the regex; the route still matches substring-wise (regex without anchors).
+Combined: all provided valid filters are ANDed into one filter object.
+Result: IncidentModel.find(filter).sort({ updatedAt: -1 }).limit(100) → res.json({ data: incidents }).
+What is verified from code (static reading of the JS, plus the route tests using an in-memory model stub in server/src/app.test.js): the filter construction, whitelist of allowed status/severity values, sort and limit(100), and the response shape { data: [...] }. This is all client-side testable with a stub model.
+
+What requires a live MongoDB connection to confirm:
+
+That find() with a $or of regexes and the index actually returns the expected matches (query semantics, index usage for the compound index).
+That stored documents actually carry status/severity values from the schema defaults/enums (e.g. an incident created without severity gets 'Medium').
+That updatedAt sort order and the 100-limit behave as expected with real data.
+The Mongoose schema validators themselves (required/minlength/enum) require the model to compile, which does not need a connection, but the tests in server/src/validation.test.js exercise them via new Incident({...}).validate() — that is also code-verified if the model can be imported without a connection. Importing server/src/models/Incident.js only requires mongoose (no connection), so those schema-level expectations are verifiable without Mongo; only DB round-trips and index behavior need a live MongoDB.
+Note also: no route-level explicit check rejects unknown status/severity query params — they are silently ignored (treated as "no filter"). That is code-verified from app.js:19-20.
+
+If you want, I can also point out the specific cases to verify manually against a running MongoDB (e.g. ?status=Bogus ignored, ?q=latency, sort order).
 - What I checked independently: I checked the schema fields and index in `server/src/models/Incident.js` (lines 3–14) and the `GET /api/incidents` handler in `server/src/app.js` (lines 16–25). I checked `server/src/app.test.js` and `server/src/validation.test.js` too. The code builds exact status/severity filters, adds a case-insensitive regex search over title/service/owner using the first 80 characters of `q`, sorts by descending `updatedAt`, and limits to 100. The status, severity, and `$or` conditions are combined in one MongoDB filter. The tests check a severity filter and schema validation/default status, but do not test `q`, status filtering, sort order, the limit, or actual MongoDB behavior.
 - Final outcome (include whether live MongoDB was available): Code0's schema and route explanation matches the source. Its statement about test coverage needs narrowing: the route test checks `severity=High`, but it does not verify all filters, sort, or limit. The compound index is declared in the schema; whether MongoDB uses it requires a live database and query-plan check. MongoDB was unavailable locally (`npm run check:db` returned connection refused at `127.0.0.1:27017`), so real database reads, writes, and index use remain unverified. No source code was changed for this activity.
-- Screenshot: `docs/screenshots/code0-3.png` [add only after capture]
-
-## Activity 4 — Review a real interface issue
-
-Use this reproducible issue: the date in the dashboard heading is hard-coded, so it becomes wrong on another day. In `client/src/App.jsx`, find the heading text `THURSDAY, DECEMBER 24, 2026` (around line 90). Paste this prompt:
-
-> I reproduced this CloudPulse issue: the dashboard heading always displays “THURSDAY, DECEMBER 24, 2026” because that date is hard-coded in `client/src/App.jsx`. Inspect the relevant code and explain the cause. Propose the smallest fix to display the current date dynamically, and name a verification step. Do not edit anything yet. Cite the file and line or component involved.
-
-After you review Code0's proposal, send a follow-up asking it to implement the date fix. Inspect the diff yourself. Then run `npm.cmd run build` in the VS Code terminal and refresh the app; check that the displayed date matches today's date. Record the actual result, even if you decide not to accept the fix.
-
-**Record after reviewing the answer:**
-
-- Reproducible issue: [fill in]
-- What Code0 suggested or changed: [fill in]
-- What I independently checked and command/result: [fill in]
-- Final outcome: [fill in]
-- Screenshot: `docs/screenshots/code0-4.png` [add only after capture]
+- Screenshot: `docs/screenshots/code0-3.png`
 
 ## Screenshot steps
 
-1. In VS Code, open the Code0 chat and run one prompt at a time. Wait for its answer.
-2. Use Windows Snipping Tool (`Win+Shift+S`) to capture the Code0 answer and, when relevant, the code or terminal result beside it. Keep the screenshot focused on the activity; do not include passwords, API keys, database URIs, or unrelated personal information.
-3. Save the four Code0 screenshots with these exact names: `docs/screenshots/code0-1.png`, `code0-2.png`, `code0-3.png`, and `code0-4.png`.
+1. The assignment requires 3–5 Code0 activities. Three are enough; Activity 4 is optional.
+2. For each completed activity, open its Code0 chat in VS Code and scroll to the final answer. Use Windows Snipping Tool (`Win+Shift+S`) to capture the prompt and the answer's key findings. Include relevant code or terminal output when it helps verify the result. Keep the screenshot focused and exclude passwords, API keys, database URIs, and unrelated personal information.
+3. Save the three required Code0 screenshots as `docs/screenshots/code0-1.png`, `docs/screenshots/code0-2.png`, and `docs/screenshots/code0-3.png`. Save `code0-4.png` only if you complete the optional fourth activity.
 4. For app proof after MongoDB is connected, save the dashboard as `docs/screenshots/dashboard.png` and an opened incident detail drawer as `docs/screenshots/incident-details.png`. These are separate from the Code0 screenshots.
 
 ## Submission check
 
-- [ ] Four entries describe real Code0 sessions and include independently checked outcomes.
-- [ ] Screenshots exist and show the relevant Code0 activity without exposing credentials or private data.
+- [ ] At least three entries describe real Code0 sessions and include independently checked outcomes; a fourth is optional.
+- [ ] Add a final-answer screenshot for each of the three completed Code0 activities without exposing credentials or private data.
 - [ ] Any Code0-proposed code change was reviewed and tested before being described as complete.
 - [ ] README links to the completed evidence and does not describe pending work as done.
