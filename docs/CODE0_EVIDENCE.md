@@ -15,8 +15,8 @@ Code0 was found installed locally as `frigga.code0` version `2.3.9`. This confir
 **Record after reviewing the answer:**
 
 - What Code0 helped explain: [fill in]
-- What I checked independently (files/functions): [fill in]
-- Final outcome or issue found: [fill in]
+- What I checked independently (files/functions): I checked `IncidentModal` and `saveIncident` in `client/src/App.jsx` (lines 56 and 119–125), the POST route in `server/src/app.js` (lines 27–33), and the Mongoose fields/defaults in `server/src/models/Incident.js` (lines 3–15). I also checked `client/src/App.jsx` line 4, `server/src/index.js` lines 5–10, and confirmed there is no Vite config or client `.env` setting an API URL/proxy. The client defaults to same-origin requests, while Express listens on port 4000.
+- Final outcome or issue found: Code0's create-flow trace matches the source. I independently found a client/API URL mismatch: with the documented default `npm run dev` setup, the client requests `/api` from Vite on port 5173, but no proxy forwards those requests to Express on port 4000. This can make the UI fall back to demo mode even when the API is running. The actual MongoDB-backed create flow remains unverified because MongoDB is not connected here. No source code was changed for this activity.
 - Screenshot: `docs/screenshots/code0-1.png` [add only after capture]
 
 ## Activity 2 — Review validation and errors
