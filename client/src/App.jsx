@@ -34,6 +34,7 @@ function timeAgo(value) {
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 
 function App() {
+  const [now, setNow] = useState(() => new Date());
   const [incidents, setIncidents] = useState([]);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -78,6 +79,11 @@ function App() {
     const interval = window.setInterval(() => refresh(true), 30000);
     return () => window.clearInterval(interval);
   }, [refresh]);
+
+  useEffect(() => {
+    const clock = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(clock);
+  }, []);
 
   useEffect(() => {
     const handleShortcut = event => {
@@ -167,9 +173,9 @@ function App() {
     notify('Your workspace profile was updated.');
   };
 
-  const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase();
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' }).format(now).toUpperCase();
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kolkata' }).format(now));
+  const greeting = hour < 5 || hour >= 21 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return <div className="app-shell" onClick={() => menu && setMenu('')}>
     <aside className="sidebar">
