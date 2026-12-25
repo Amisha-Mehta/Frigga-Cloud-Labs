@@ -11,7 +11,7 @@ Track service incidents, keep ownership visible, and move each issue from invest
 ![Node.js](https://img.shields.io/badge/backend-Node.js%20%2B%20Express-43853d?style=flat-square)
 ![MongoDB](https://img.shields.io/badge/database-MongoDB-2f855a?style=flat-square)
 
-[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [API](#api-reference) · [Code0 log](#code0-development-log) · [Screenshots](#screenshots-and-demo)
+[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [API](#api-reference) · [Code0 notes](#code0-development-log) · [Screenshots](#screenshots-and-demo)
 
 </div>
 
@@ -43,6 +43,17 @@ flowchart LR
     C --> D[Resolved]
     A --> D
     B --> D
+```
+
+### Main workflow
+
+```mermaid
+flowchart LR
+    A[Create an incident] --> B[Assign service, owner, severity]
+    B --> C[Investigate and add updates]
+    C --> D[Change status]
+    D --> E[Resolve]
+    C --> F[Review service and analytics pages]
 ```
 
 ## Technology
@@ -158,32 +169,31 @@ Latest recorded verification: `npm test` passed all 7 tests and `npm run build` 
 
 ## Screenshots and demo
 
-Application screenshots captured with the connected app:
+The screenshots below were captured from the running app after connecting MongoDB.
 
-| Screenshot | Suggested path | What it should show |
+| Dashboard | Analytics | Incident details |
 | --- | --- | --- |
-| Dashboard | [`docs/screenshots/dashboard.png`](docs/screenshots/dashboard.png) | Dashboard overview and current incident summary |
-| Analytics | [`docs/screenshots/analytics-1.png`](docs/screenshots/analytics-1.png), [`analytics-2.png`](docs/screenshots/analytics-2.png) | Analytics page and its charts |
-| Incident details | `docs/screenshots/incident-details.png` | Pending replacement: the current capture shows the queue without an incident details drawer open. |
+| ![CloudPulse dashboard](docs/screenshots/dashboard.png) | ![CloudPulse analytics overview](docs/screenshots/analytics-1.png) | ![Opened incident detail drawer](docs/screenshots/incident-details.png) |
 
-No hosted demo is configured yet. Add its URL here only after deployment.
+The second analytics capture shows the lower charts and activity section: [`analytics-2.png`](docs/screenshots/analytics-2.png).
+
+There is no hosted demo link; the application is documented for local setup below.
 
 ## Code0 development log
 
-Code0 `frigga.code0` version `2.3.9` was used for three activities: tracing incident creation, reviewing API validation/error handling, and explaining the Mongoose schema and list filters. The [Code0 evidence worksheet](docs/CODE0_EVIDENCE.md) records the prompts, responses, independent checks, and outcomes. Screenshots of all three sessions are in [`docs/screenshots/`](docs/screenshots/). The email asks for 3–5 activities, so a fourth is optional. See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
+Code0 `frigga.code0` version `2.3.9` was used to trace incident creation, review API validation and error handling, and explain the Mongoose schema and list filters. The [Code0 development notes](docs/CODE0_EVIDENCE.md) record what Code0 contributed and what was checked against the source. Screenshots of all three sessions are included. The assessment asks for three to five activities; these three meet the requirement. See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
 
 ## Known limitations
 
 - Authentication and role-based access control are not included; the display name is stored in the browser only.
-- Uptime values are illustrative and are not collected from live infrastructure. Recent activity is derived from saved incidents and timeline updates.
+- Uptime values are illustrative; CloudPulse does not collect live infrastructure metrics. Recent activity is derived from saved incidents and timeline updates.
 - The API returns at most 100 incidents; pagination and deletion are not implemented.
-- Replace `docs/screenshots/incident-details.png` with a capture showing an opened incident details drawer.
 
 ## Submission checklist
 
 - [x] Run the app with MongoDB and verify incident creation and status updates persist.
-- [ ] Add an incident-detail screenshot showing an opened incident drawer. Dashboard and analytics screenshots are present.
+- [x] Add dashboard, analytics, and opened incident-detail screenshots.
 - [x] Add screenshots for the three completed Code0 activities; a fourth activity is optional.
 - [x] Confirm the repository is public and include its URL in the submission: <https://github.com/Amisha-Mehta/Frigga-Cloud-Labs>
-- [ ] Add a deployed demo URL if you deploy the project.
+- [ ] Add a deployed demo URL if you choose to deploy the project (optional).
 - [x] Keep `.env` files and database credentials out of Git (`.env` files are ignored).
