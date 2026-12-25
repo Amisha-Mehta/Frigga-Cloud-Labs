@@ -154,17 +154,17 @@ npm run check:db
 
 The automated suite covers schema validation and the health, create, read, filter, update, timeline, and error-response API flows. Route tests use an in-memory model stub so they do not require MongoDB. `check:db` verifies the configured MongoDB URI separately; use the UI to confirm a real incident persists when MongoDB is connected.
 
-Latest local verification: `npm test` passed all 7 tests and `npm run build` succeeded. MongoDB Atlas connectivity was confirmed with `npm run check:db`; verify create and status changes again in the refreshed UI before submission.
+Latest recorded verification: `npm test` passed all 7 tests and `npm run build` succeeded. MongoDB Atlas connectivity was confirmed with `npm run check:db`. The connected application was then used to confirm incident creation, status updates, and persistence.
 
 ## Screenshots and demo
 
-**Screenshots of the running application still need to be added before submission.** Capture these after starting the app with MongoDB connected:
+Application screenshots captured with the connected app:
 
 | Screenshot | Suggested path | What it should show |
 | --- | --- | --- |
-| Dashboard | `docs/screenshots/dashboard.png` | Incident overview, service health, and incident table |
-| Incident details | `docs/screenshots/incident-details.png` | A selected incident with owner, status, and summary |
-| Create incident (optional) | `docs/screenshots/create-incident.png` | Validated incident form |
+| Dashboard | [`docs/screenshots/dashboard.png`](docs/screenshots/dashboard.png) | Dashboard overview and current incident summary |
+| Analytics | [`docs/screenshots/analytics-1.png`](docs/screenshots/analytics-1.png), [`analytics-2.png`](docs/screenshots/analytics-2.png) | Analytics page and its charts |
+| Incident details | `docs/screenshots/incident-details.png` | Pending replacement: the current capture shows the queue without an incident details drawer open. |
 
 No hosted demo is configured yet. Add its URL here only after deployment.
 
@@ -174,17 +174,16 @@ Code0 `frigga.code0` version `2.3.9` was used for three activities: tracing inci
 
 ## Known limitations
 
-- No authentication or role-based access control is included.
-- The UI does not include authentication or role-based access control; the display name is stored in the browser only.
+- Authentication and role-based access control are not included; the display name is stored in the browser only.
 - Uptime values are illustrative and are not collected from live infrastructure. Recent activity is derived from saved incidents and timeline updates.
 - The API returns at most 100 incidents; pagination and deletion are not implemented.
-- Running-app screenshots remain to be added before submission; the three Code0 session screenshots are present.
+- Replace `docs/screenshots/incident-details.png` with a capture showing an opened incident details drawer.
 
 ## Submission checklist
 
-- [ ] Run the app with MongoDB and verify incident creation and status updates persist.
-- [ ] Add dashboard and incident-detail screenshots under `docs/screenshots/`.
+- [x] Run the app with MongoDB and verify incident creation and status updates persist.
+- [ ] Add an incident-detail screenshot showing an opened incident drawer. Dashboard and analytics screenshots are present.
 - [x] Add screenshots for the three completed Code0 activities; a fourth activity is optional.
-- [ ] Confirm the repository is public and include its URL in the submission.
+- [x] Confirm the repository is public and include its URL in the submission: <https://github.com/Amisha-Mehta/Frigga-Cloud-Labs>
 - [ ] Add a deployed demo URL if you deploy the project.
-- [ ] Keep `.env` files and database credentials out of Git.
+- [x] Keep `.env` files and database credentials out of Git (`.env` files are ignored).
