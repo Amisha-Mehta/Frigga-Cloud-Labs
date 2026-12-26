@@ -11,7 +11,9 @@ Track service incidents, keep ownership visible, and move each issue from invest
 ![Node.js](https://img.shields.io/badge/backend-Node.js%20%2B%20Express-43853d?style=flat-square)
 ![MongoDB](https://img.shields.io/badge/database-MongoDB-2f855a?style=flat-square)
 
-[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy](#optional-live-deployment) · [API](#api-reference) · [Code0 notes](#code0-development-log) · [Screenshots](#screenshots-and-demo)
+[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy](#optional-live-deployment) · [API](#api-reference) · [Code0 experience](#ai-development-experience-code0) · [Screenshots](#screenshots-and-demo)
+
+[Public GitHub repository](https://github.com/Amisha-Mehta/Frigga-Cloud-Labs) · MERN application · Local demo with screenshots
 
 </div>
 
@@ -243,11 +245,17 @@ The screenshots below were captured from the running app after connecting MongoD
 
 The second analytics capture shows the lower charts and activity section: [`analytics-2.png`](docs/screenshots/analytics-2.png).
 
-The live deployment is optional. The steps below use Render and MongoDB Atlas if you want to publish a demo.
+## AI development experience: Code0
 
-## Code0 development log
+I used the Code0 VS Code extension (`frigga.code0`, version `2.3.9`) during development to understand and review the application. I checked its explanations against the source code and test files. The three activities below meet the assessment's requirement of three to five documented uses.
 
-Code0 `frigga.code0` version `2.3.9` was used to trace incident creation, review API validation and error handling, and explain the Mongoose schema and list filters. The [Code0 development notes](docs/CODE0_EVIDENCE.md) record what Code0 contributed and what was checked against the source. Screenshots of all three sessions are included. The assessment asks for three to five activities; these three meet the requirement. See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
+| Development task | What Code0 helped with | Independent check |
+| --- | --- | --- |
+| Trace incident creation | Followed the React form payload through the Express create route to the Mongoose model and response. | Reviewed `IncidentModal` and `saveIncident` in `client/src/App.jsx`, the route in `server/src/app.js`, the schema, and Vite's API proxy. |
+| Review validation and errors | Examined required fields, enum and length validation, update behavior, malformed JSON, and invalid IDs. | Checked the Express error handler, Mongoose schema, and API/schema tests. The malformed JSON behavior is documented as a review finding that was not manually exercised. |
+| Explain the schema and list filters | Summarized schema defaults, timestamps, index, search/filter behavior, sort order, and result limit. | Compared `server/src/models/Incident.js` and `GET /api/incidents` with the route and validation tests. |
+
+The [Code0 development notes](docs/CODE0_EVIDENCE.md) contain the session outcomes and links to each screenshot: [`code0-1.png`](docs/screenshots/code0-1.png), [`code0-2.png`](docs/screenshots/code0-2.png), and [`code0-3.png`](docs/screenshots/code0-3.png). See the [Code0 VS Code Marketplace page](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
 
 ## Known limitations
 
@@ -261,5 +269,5 @@ Code0 `frigga.code0` version `2.3.9` was used to trace incident creation, review
 - [x] Add dashboard, analytics, and opened incident-detail screenshots.
 - [x] Add screenshots for the three completed Code0 activities; a fourth activity is optional.
 - [x] Confirm the repository is public and include its URL in the submission: <https://github.com/Amisha-Mehta/Frigga-Cloud-Labs>
-- [ ] Add a deployed demo URL if you choose to deploy the project (optional).
+- [x] Document the optional deployment steps; a hosted demo is not required by the assessment.
 - [x] Keep `.env` files and database credentials out of Git (`.env` files are ignored).
