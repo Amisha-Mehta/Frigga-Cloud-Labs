@@ -11,7 +11,7 @@ Track service incidents, keep ownership visible, and move each issue from invest
 ![Node.js](https://img.shields.io/badge/backend-Node.js%20%2B%20Express-43853d?style=flat-square)
 ![MongoDB](https://img.shields.io/badge/database-MongoDB-2f855a?style=flat-square)
 
-[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [API](#api-reference) · [Code0 notes](#code0-development-log) · [Screenshots](#screenshots-and-demo)
+[Features](#features) · [Architecture](#architecture) · [Run locally](#run-locally) · [Deploy](#optional-live-deployment) · [API](#api-reference) · [Code0 notes](#code0-development-log) · [Screenshots](#screenshots-and-demo)
 
 </div>
 
@@ -140,6 +140,62 @@ Open the frontend at <http://localhost:5173>. Check the API at <http://localhost
 
 For Atlas, create a cluster and a **database user**, add your development IP to the project's IP access list, then select **Connect → Drivers** and copy the Node.js URI. Set that URI as `MONGODB_URI` in the untracked `server/.env` file. Percent-encode reserved URI characters in the username or password. See [MongoDB's Atlas driver connection guide](https://www.mongodb.com/docs/atlas/driver-connection/) for the current steps.
 
+## Optional live deployment
+
+The assessment does not require a hosted app: the public repository and screenshots above satisfy its demo-material request. If you want a live URL, this project can be deployed as two Render services with MongoDB Atlas:
+
+```mermaid
+flowchart LR
+    Browser[Browser] --> Web[Render static site<br/>React + Vite]
+    Web -->|VITE_API_URL /api| API[Render web service<br/>Express]
+    API -->|MONGODB_URI| Atlas[(MongoDB Atlas)]
+```
+
+Before you start, note that CloudPulse currently has no login. Anyone with the live URL can view, create, or change incident records. Use a separate demo database and fictional incident data; do not use this deployment for private or real operational incidents.
+
+### 1. Prepare MongoDB Atlas
+
+1. In Atlas, create a separate database for the demo, such as `cloudpulse_demo`, and create a database user for the app.
+2. After creating the Render backend in the next section, add its outbound IP ranges to the Atlas project's IP access list. In Render, open that service's **Connect → Outbound** panel and add the ranges shown there. Avoid a permanent `0.0.0.0/0` rule; it allows connections from any IP.
+3. Keep the Atlas URI private. It will be entered in the Render backend environment, never in the React app or a committed file.
+
+### 2. Deploy the Express API
+
+1. Sign in to [Render](https://dashboard.render.com/) with the GitHub account that can access this repository. Choose **New → Web Service** and select `Amisha-Mehta/Frigga-Cloud-Labs`.
+2. Set the branch to `main`, runtime to **Node**, and **Root Directory** to `server`.
+3. Set the commands to:
+
+   | Setting | Value |
+   | --- | --- |
+   | Build Command | `npm ci` |
+   | Start Command | `npm start` |
+
+4. Add these environment variables in Render's **Environment** page:
+
+   | Key | Value |
+   | --- | --- |
+   | `MONGODB_URI` | The Atlas URI for the demo database, with `/cloudpulse_demo` as the database path |
+   | `CLIENT_ORIGIN` | Leave as `http://localhost:5173` for the first deploy; replace it with the frontend URL in step 4 below |
+
+   Render supplies `PORT` automatically. Do not add a local `.env` file to Git or paste the Atlas URI into this README.
+5. Create the service. If its first deploy cannot connect to Atlas, add the outbound IP ranges to the Atlas IP access list as described above, then redeploy. Copy the backend's public URL and open `<backend-url>/api/health`. A healthy response should include `"status":"ok"`.
+
+### 3. Deploy the React frontend
+
+1. In Render, choose **New → Static Site** and select the same repository and `main` branch.
+2. Set **Root Directory** to `client`, **Build Command** to `npm ci && npm run build`, and **Publish Directory** to `dist`.
+3. Add the build environment variable `VITE_API_URL` with the backend URL from step 2, including `https://` and no trailing slash (for example, `https://cloudpulse-api.onrender.com`). This value is public in the built frontend and must not contain a secret.
+4. Deploy the site and copy its public URL. Return to the backend service's Environment page and set `CLIENT_ORIGIN` to the exact frontend origin, including `https://` but no path or trailing slash. Save and redeploy the backend.
+
+### 4. Check the live app
+
+1. Open the frontend URL, wait for the API connection indicator, then create a clearly fictional demo incident.
+2. Open its details, change its status, and refresh the page to confirm that MongoDB retained the change.
+3. Check the API service logs if the UI reports a connection error. Confirm that `MONGODB_URI` is correct, Atlas allows the Render outbound ranges, and `CLIENT_ORIGIN` exactly matches the frontend URL.
+4. Add both public URLs to this README only after these checks pass. Free Render web services can spin down when idle, so the first request after inactivity may take longer.
+
+References: [Render web services](https://render.com/docs/web-services), [Render static sites](https://render.com/docs/static-sites), [Render environment variables](https://render.com/docs/configure-environment-variables), and [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
+
 ## API reference
 
 Base URL: `http://localhost:4000/api`
@@ -154,6 +210,16 @@ Base URL: `http://localhost:4000/api`
 | `POST` | `/incidents/:id/updates` | Append a timeline update |
 
 Incident fields include `title`, `service`, `severity`, `status`, `owner`, and `summary`. Severity values are `Critical`, `High`, `Medium`, and `Low`. Status values are `Investigating`, `Identified`, `Monitoring`, and `Resolved`.
+
+Example create request:
+
+```sh
+curl -X POST http://localhost:4000/api/incidents \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Elevated API latency","service":"Public API","severity":"High","owner":"Amisha Mehta","summary":"Latency is above the normal range in the primary region."}'
+```
+
+For the list route, combine supported filters as needed, for example `GET /api/incidents?status=Investigating&severity=High&q=latency`. Search checks the title, service, and owner fields.
 
 ## Tests and build
 
@@ -177,7 +243,7 @@ The screenshots below were captured from the running app after connecting MongoD
 
 The second analytics capture shows the lower charts and activity section: [`analytics-2.png`](docs/screenshots/analytics-2.png).
 
-There is no hosted demo link; the application is documented for local setup below.
+The live deployment is optional. The steps below use Render and MongoDB Atlas if you want to publish a demo.
 
 ## Code0 development log
 
